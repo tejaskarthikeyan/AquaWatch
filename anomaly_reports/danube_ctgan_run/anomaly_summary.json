@@ -1,0 +1,83 @@
+{
+  "run_date": "2026-04-03",
+  "window_days": 90,
+  "stations": {
+    "SRB00001": {
+      "station": "Bezdan",
+      "total_anomalies": 74,
+      "critical": 4,
+      "high": 5,
+      "by_method": {
+        "z_score": 7,
+        "isolation_forest": 60,
+        "threshold": 7
+      }
+    },
+    "SRB00040": {
+      "station": "Bogojevo",
+      "total_anomalies": 31,
+      "critical": 2,
+      "high": 4,
+      "by_method": {
+        "z_score": 1,
+        "isolation_forest": 24,
+        "threshold": 6
+      }
+    },
+    "SRB00002": {
+      "station": "Novi Sad",
+      "total_anomalies": 33,
+      "critical": 1,
+      "high": 5,
+      "by_method": {
+        "z_score": 3,
+        "isolation_forest": 24,
+        "threshold": 6
+      }
+    },
+    "SRB00041": {
+      "station": "Stari Slankamen",
+      "total_anomalies": 22,
+      "critical": 2,
+      "high": 6,
+      "by_method": {
+        "z_score": 3,
+        "isolation_forest": 12,
+        "threshold": 7
+      }
+    },
+    "SRB00003": {
+      "station": "Zemun",
+      "total_anomalies": 29,
+      "critical": 1,
+      "high": 10,
+      "by_method": {
+        "z_score": 7,
+        "isolation_forest": 12,
+        "threshold": 10
+      }
+    },
+    "SRB00005": {
+      "station": "Banatska Palanka",
+      "total_anomalies": 29,
+      "critical": 0,
+      "high": 2,
+      "by_method": {
+        "z_score": 3,
+        "isolation_forest": 24,
+        "threshold": 2
+      }
+    },
+    "SRB00006": {
+      "station": "Tekija",
+      "total_anomalies": 30,
+      "critical": 5,
+      "high": 11,
+      "by_method": {
+        "z_score": 5,
+        "isolation_forest": 12,
+        "threshold": 13
+      }
+    }
+  }
+}

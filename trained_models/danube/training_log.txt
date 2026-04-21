@@ -1,0 +1,61 @@
+Device: cpu
+============================================================
+  AquaWatch Danube — CEEMDAN-CNN-BiLSTM-MHSA + GA-RF Training
+  Stations: ['SRB00001', 'SRB00040', 'SRB00002', 'SRB00041', 'SRB00003', 'SRB00005', 'SRB00006']
+  Augmented: True   Epochs/fold: 300   Folds: 5
+  Device: cpu   Model: ~1.35M params  Batch: 32
+============================================================
+
+[GA-RF] Training spatial expert stream
+  Top features: ['season_cos', 'Red', 'SWIR1', 'RedEdge3', 'RedEdge2']
+  GA-RF saved to D:\final_year_pro2\fyp2\trained_models\danube\model_c/spatial_stream.joblib
+
+[DATA] Pre-loading all station data for k-fold CV...
+
+[DATA] Loading and preparing Danube data
+  SRB00001: using augmented data (1281 rows, 1150 synthetic)
+    Running CEEMDAN on SRB00001 (12 features x 1281 days)...
+    WQ sample dates: 1281
+  SRB00040: using augmented data (558 rows, 430 synthetic)
+    Running CEEMDAN on SRB00040 (12 features x 558 days)...
+    WQ sample dates: 558
+  SRB00002: using augmented data (580 rows, 450 synthetic)
+    Running CEEMDAN on SRB00002 (12 features x 580 days)...
+    WQ sample dates: 580
+  SRB00041: using augmented data (302 rows, 170 synthetic)
+    Running CEEMDAN on SRB00041 (12 features x 302 days)...
+    WQ sample dates: 302
+  SRB00003: using augmented data (382 rows, 250 synthetic)
+    Running CEEMDAN on SRB00003 (12 features x 382 days)...
+    WQ sample dates: 382
+  SRB00005: using augmented data (605 rows, 480 synthetic)
+    Running CEEMDAN on SRB00005 (12 features x 605 days)...
+    WQ sample dates: 605
+  SRB00006: using augmented data (388 rows, 260 synthetic)
+    Running CEEMDAN on SRB00006 (12 features x 388 days)...
+    WQ sample dates: 388
+
+  Total samples: 3886
+  Temporal shape: (3886, 30, 96)
+  Spatial shape:  (3886, 18)
+  Full dataset: 3886 samples for 5-fold CV
+  Model parameters per fold: 1,351,790
+  Max total epochs across all folds: 1,500
+
+============================================================
+  FOLD 1/5
+============================================================
+  Epoch    1  train=0.05218  val=0.02987  lr=3.00e-04
+  Epoch   10  train=0.03308  val=0.02774  lr=2.77e-04
+  Epoch   20  train=0.03160  val=0.02762  lr=2.06e-04
+  Epoch   30  train=0.03061  val=0.02745  lr=1.13e-04
+  Epoch   40  train=0.02981  val=0.02739  lr=3.53e-05
+  Epoch   50  train=0.02979  val=0.02739  lr=1.30e-06
+  Epoch   60  train=0.02952  val=0.02754  lr=2.94e-04
+  Epoch   70  train=0.02882  val=0.02751  lr=2.74e-04
+  Epoch   80  train=0.02834  val=0.02743  lr=2.42e-04
+  Epoch   90  train=0.02752  val=0.02767  lr=2.01e-04
+  Epoch  100  train=0.02665  val=0.02852  lr=1.55e-04
+  Epoch  110  train=0.02589  val=0.02943  lr=1.09e-04
+  Epoch  120  train=0.02549  val=0.02961  lr=6.65e-05
+  Epoch  130  train=0.02502  val=0.02984  lr=3.24e-05

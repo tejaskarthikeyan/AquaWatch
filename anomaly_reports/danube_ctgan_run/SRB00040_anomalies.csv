@@ -1,0 +1,32 @@
+date,param,value,z_score,method,severity,note
+2016-04-07,dissolved_oxygen,12.5,,isolation_forest,MEDIUM,
+2016-04-07,total_phosphorus,0.077,,isolation_forest,MEDIUM,
+2016-04-07,nitrate_n,1.0203,,isolation_forest,MEDIUM,
+2016-04-07,electrical_conductance,493.0,,isolation_forest,MEDIUM,
+2016-04-07,oxygen_demand,2.1,,isolation_forest,MEDIUM,
+2016-04-07,chlorophyll_a,0.0569,,isolation_forest,MEDIUM,
+2016-04-07,chlorophyll_a,0.0569,,threshold,HIGH,Algal bloom indicator
+2017-04-20,chlorophyll_a,0.0758,,threshold,CRITICAL,Algal bloom indicator
+2017-06-19,chlorophyll_a,0.1176,4.11,z_score,MEDIUM,
+2017-06-19,chlorophyll_a,0.1176,,threshold,CRITICAL,Algal bloom indicator
+2017-06-19,chlorophyll_a,0.1176,,isolation_forest,MEDIUM,
+2017-06-19,total_phosphorus,0.11,,isolation_forest,MEDIUM,
+2017-06-19,electrical_conductance,323.0,,isolation_forest,MEDIUM,
+2017-06-19,nitrate_n,0.1693,,isolation_forest,MEDIUM,
+2017-06-19,dissolved_oxygen,10.8,,isolation_forest,MEDIUM,
+2017-06-19,oxygen_demand,4.2,,isolation_forest,MEDIUM,
+2018-04-12,chlorophyll_a,0.0293,,isolation_forest,MEDIUM,
+2018-04-12,nitrate_n,1.7991,,isolation_forest,MEDIUM,
+2018-04-12,electrical_conductance,482.0,,isolation_forest,MEDIUM,
+2018-04-12,total_phosphorus,0.089,,isolation_forest,MEDIUM,
+2018-04-12,dissolved_oxygen,12.2,,isolation_forest,MEDIUM,
+2018-04-12,oxygen_demand,2.4,,isolation_forest,MEDIUM,
+2018-05-21,chlorophyll_a,0.0517,,threshold,HIGH,Algal bloom indicator
+2019-07-29,chlorophyll_a,0.0502,,threshold,HIGH,Algal bloom indicator
+2020-05-21,chlorophyll_a,0.0543,,threshold,HIGH,Algal bloom indicator
+2021-04-26,dissolved_oxygen,13.1,,isolation_forest,MEDIUM,
+2021-04-26,total_phosphorus,0.061,,isolation_forest,MEDIUM,
+2021-04-26,nitrate_n,1.298,,isolation_forest,MEDIUM,
+2021-04-26,electrical_conductance,440.0,,isolation_forest,MEDIUM,
+2021-04-26,oxygen_demand,3.8,,isolation_forest,MEDIUM,
+2021-04-26,chlorophyll_a,0.0427,,isolation_forest,MEDIUM,

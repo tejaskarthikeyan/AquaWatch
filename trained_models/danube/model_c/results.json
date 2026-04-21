@@ -1,0 +1,86 @@
+{
+  "stations": [
+    "SRB00001",
+    "SRB00040",
+    "SRB00002",
+    "SRB00041",
+    "SRB00003",
+    "SRB00005",
+    "SRB00006"
+  ],
+  "targets": [
+    "dissolved_oxygen",
+    "total_phosphorus",
+    "nitrate_n",
+    "electrical_conductance",
+    "oxygen_demand",
+    "chlorophyll_a"
+  ],
+  "augmented": true,
+  "n_folds": 5,
+  "epochs_per_fold": 300,
+  "epochs_per_fold_actual": [
+    208,
+    236,
+    176,
+    253,
+    156
+  ],
+  "best_fold": 3,
+  "best_val_loss": 0.015508,
+  "avg_metrics": {
+    "dissolved_oxygen": {
+      "fused": {
+        "R2": 0.1436,
+        "MAE": 1.2818,
+        "R2_std": 0.1247,
+        "n_folds": 5
+      }
+    },
+    "total_phosphorus": {
+      "fused": {
+        "R2": -0.2777,
+        "MAE": 0.1085,
+        "R2_std": 0.1567,
+        "n_folds": 5
+      }
+    },
+    "nitrate_n": {
+      "fused": {
+        "R2": -0.1647,
+        "MAE": 0.3364,
+        "R2_std": 0.3078,
+        "n_folds": 5
+      }
+    },
+    "electrical_conductance": {
+      "fused": {
+        "R2": 0.0392,
+        "MAE": 39.0348,
+        "R2_std": 0.0902,
+        "n_folds": 5
+      }
+    },
+    "oxygen_demand": {
+      "fused": {
+        "R2": -0.3749,
+        "MAE": 0.7,
+        "R2_std": 0.3741,
+        "n_folds": 5
+      }
+    },
+    "chlorophyll_a": {
+      "fused": {
+        "R2": -21.793,
+        "MAE": 0.0112,
+        "R2_std": 14.8026,
+        "n_folds": 5
+      }
+    }
+  },
+  "attention_weights": {
+    "w0": 0.36259669065475464,
+    "w1": 0.6374033689498901
+  },
+  "date_trained": "2026-04-02"
+}

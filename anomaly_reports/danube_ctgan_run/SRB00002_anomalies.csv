@@ -1,0 +1,34 @@
+date,param,value,z_score,method,severity,note
+2016-04-05,dissolved_oxygen,11.9,,isolation_forest,MEDIUM,
+2016-04-05,total_phosphorus,0.061,,isolation_forest,MEDIUM,
+2016-04-05,nitrate_n,2.0474,,isolation_forest,MEDIUM,
+2016-04-05,electrical_conductance,514.0,,isolation_forest,MEDIUM,
+2016-04-05,oxygen_demand,2.4,,isolation_forest,MEDIUM,
+2016-04-05,chlorophyll_a,0.0332,,isolation_forest,MEDIUM,
+2017-06-08,chlorophyll_a,0.0592,,threshold,HIGH,Algal bloom indicator
+2017-08-02,chlorophyll_a,0.0507,,threshold,HIGH,Algal bloom indicator
+2018-04-17,oxygen_demand,1.7,,isolation_forest,MEDIUM,
+2018-04-17,electrical_conductance,462.0,,isolation_forest,MEDIUM,
+2018-04-17,nitrate_n,1.6095,,isolation_forest,MEDIUM,
+2018-04-17,chlorophyll_a,0.0215,,isolation_forest,MEDIUM,
+2018-04-17,dissolved_oxygen,10.3,,isolation_forest,MEDIUM,
+2018-04-17,total_phosphorus,0.061,,isolation_forest,MEDIUM,
+2019-04-23,oxygen_demand,2.8,,isolation_forest,MEDIUM,
+2019-04-23,electrical_conductance,385.0,,isolation_forest,MEDIUM,
+2019-04-23,nitrate_n,1.1896,,isolation_forest,MEDIUM,
+2019-04-23,chlorophyll_a,0.0917,,isolation_forest,MEDIUM,
+2019-04-23,dissolved_oxygen,11.6,,isolation_forest,MEDIUM,
+2019-04-23,chlorophyll_a,0.0917,,threshold,CRITICAL,Algal bloom indicator
+2019-04-23,chlorophyll_a,0.0917,3.23,z_score,MEDIUM,
+2019-04-23,total_phosphorus,0.06,,isolation_forest,MEDIUM,
+2019-07-23,dissolved_oxygen,10.6,,isolation_forest,MEDIUM,
+2019-07-23,total_phosphorus,0.104,,isolation_forest,MEDIUM,
+2019-07-23,nitrate_n,0.3995,,isolation_forest,MEDIUM,
+2019-07-23,electrical_conductance,322.0,,isolation_forest,MEDIUM,
+2019-07-23,oxygen_demand,2.6,,isolation_forest,MEDIUM,
+2019-07-23,chlorophyll_a,0.0668,,isolation_forest,MEDIUM,
+2019-07-23,chlorophyll_a,0.0668,,threshold,HIGH,Algal bloom indicator
+2020-08-21,total_phosphorus,0.212,3.08,z_score,MEDIUM,
+2022-07-27,chlorophyll_a,0.0543,,threshold,HIGH,Algal bloom indicator
+2023-09-07,total_phosphorus,0.288,4.18,z_score,MEDIUM,
+2023-09-07,total_phosphorus,0.288,,threshold,HIGH,EU WFD >0.25 = high risk eutrophication

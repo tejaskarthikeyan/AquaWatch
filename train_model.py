@@ -1,15 +1,3 @@
-"""
-Full two-stream water quality prediction pipeline.
-
-Architecture (from diagram):
-  Spatial Expert Stream:  Spectral bands -> GA-RF
-  Temporal Expert Stream: CEEMDAN -> CNN -> LSTM -> Self-Attention
-  Deep Fusion Engine:     Spatial + Temporal + Hydro-Met context -> Final prediction
-
-Two model configurations:
-  Model A: Hastings + Prescott, predicts Phosphorus + Nitrogen
-  Model B: Hastings only, predicts all 5 WQ params (TP, TN, DO, Chl-a, Turbidity)
-"""
 
 import os
 import sys
@@ -33,15 +21,9 @@ import matplotlib.pyplot as plt
 
 warnings.filterwarnings("ignore")
 
-# ============================================================================
-# Configuration
-# ============================================================================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data", "processed_clean")
 
-# WQ_DIR and RUN_TAG can be overridden via command-line:
-#   python train_model.py <wq_dir> <run_tag>
-# e.g. python train_model.py data/augmented_real real_expansion
 _WQ_DIR_DEFAULT = os.path.join(BASE_DIR, "data", "waterquality")
 _RUN_TAG_DEFAULT = ""
 
@@ -50,43 +32,36 @@ TIME_STEPS = 30
 BATCH_SIZE = 32
 EPOCHS = 100
 LEARNING_RATE = 1e-3
-PATIENCE = 15  # early stopping
+PATIENCE = 15
 
-# Feature groups
 SPECTRAL_BANDS = ["Blue", "Green", "Red", "NIR", "SWIR1", "SWIR2",
                   "RedEdge1", "RedEdge2", "RedEdge3"]
 
-# Spectral indices derived from raw bands (computed in load_and_prepare_data)
 SPECTRAL_INDICES = [
-    "NDWI",          # (Green - NIR) / (Green + NIR) — water content
-    "NDVI",          # (NIR - Red) / (NIR + Red) — vegetation/algae
-    "NDTI",          # (Red - Green) / (Red + Green) — turbidity proxy
-    "BR_ratio",      # Blue / Red — clarity indicator
-    "GR_ratio",      # Green / Red — algae proxy
-    "NIRG_ratio",    # NIR / Green — suspended sediment
-    "RE1R_ratio",    # RedEdge1 / Red — chlorophyll index
-    "SWIR_ratio",    # SWIR1 / SWIR2 — moisture content
-    "Clay_Index",    # Red / Blue — clay/soil runoff marker (P adsorption proxy)
-    "Particle_Size", # NIR - Red — fine silt vs coarse sand (P capacity proxy)
-    "P_Load_Potential",  # Clay_Index × streamflow — runoff phosphorus loading
-    "season_sin",    # sin(2π * DOY / 365) — seasonal cycle
-    "season_cos",    # cos(2π * DOY / 365) — seasonal cycle
+    "NDWI",
+    "NDVI",
+    "NDTI",
+    "BR_ratio",
+    "GR_ratio",
+    "NIRG_ratio",
+    "RE1R_ratio",
+    "SWIR_ratio",
+    "Clay_Index",
+    "Particle_Size",
+    "P_Load_Potential",
+    "season_sin",
+    "season_cos",
 ]
 
-# Temporal summary stats computed over a 30-day window for each spectral feature
 TEMPORAL_STATS = ["mean", "std", "slope", "min", "max", "last", "delta"]
 
-# Base features for spatial stream (point-in-time indices + seasonal)
 SPATIAL_BASE_FEATURES = SPECTRAL_BANDS + SPECTRAL_INDICES
 
-# Full spatial feature list is built dynamically in load_and_prepare_data
-# = base features (19) + temporal stats per band+index (19 × 7 = 133) = 152 total
-SPATIAL_FEATURES = None  # set at runtime
+SPATIAL_FEATURES = None
 
 HYDRO_MET_FEATURES = ["streamflow", "precipitation", "water_temp_c"]
-TEMPORAL_FEATURES = HYDRO_MET_FEATURES + SPECTRAL_BANDS  # raw bands for temporal
+TEMPORAL_FEATURES = HYDRO_MET_FEATURES + SPECTRAL_BANDS
 
-# Model configs
 MODEL_CONFIGS = {
     "model_a": {
         "name": "Model A - Phosphorus & Nitrogen",
@@ -104,17 +79,13 @@ MODEL_CONFIGS = {
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else
                        "mps" if torch.backends.mps.is_available() else "cpu")
 
-
 def set_seed(seed=SEED):
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
 
-
 def compute_spectral_indices(df):
-    """Compute spectral indices and seasonal features from raw bands.
-    Adds columns in-place and returns the dataframe."""
-    eps = 1e-8  # avoid division by zero
+    eps = 1e-8
 
     df["NDWI"] = (df["Green"] - df["NIR"]) / (df["Green"] + df["NIR"] + eps)
     df["NDVI"] = (df["NIR"] - df["Red"]) / (df["NIR"] + df["Red"] + eps)
@@ -125,32 +96,19 @@ def compute_spectral_indices(df):
     df["RE1R_ratio"] = df["RedEdge1"] / (df["Red"] + eps)
     df["SWIR_ratio"] = df["SWIR1"] / (df["SWIR2"] + eps)
 
-    # Physics-based phosphorus features
-    df["Clay_Index"] = df["Red"] / (df["Blue"] + eps)       # clay/soil runoff marker
-    df["Particle_Size"] = df["NIR"] - df["Red"]             # fine silt (high P) vs coarse sand
-    df["P_Load_Potential"] = (df["Red"] / (df["Blue"] + eps)) * df["streamflow"]  # runoff × sediment
+    df["Clay_Index"] = df["Red"] / (df["Blue"] + eps)
+    df["Particle_Size"] = df["NIR"] - df["Red"]
+    df["P_Load_Potential"] = (df["Red"] / (df["Blue"] + eps)) * df["streamflow"]
 
-    # Seasonal features from date
     doy = df["date"].dt.dayofyear
     df["season_sin"] = np.sin(2 * np.pi * doy / 365)
     df["season_cos"] = np.cos(2 * np.pi * doy / 365)
 
     return df
 
-
 def compute_spatial_temporal_features(daily_df, idx, window=TIME_STEPS):
-    """Compute temporal summary statistics of spectral features over a window.
-
-    For each spectral band and index, computes:
-    - mean, std, min, max over the window
-    - slope (linear trend via polyfit)
-    - last value (most recent day)
-    - delta (last - first, i.e., net change over window)
-
-    Returns a 1D array of all features for one sample.
-    """
     features = SPECTRAL_BANDS + SPECTRAL_INDICES
-    window_df = daily_df.iloc[idx - window:idx][features].values  # (window, n_features)
+    window_df = daily_df.iloc[idx - window:idx][features].values
 
     result = []
     feature_names = []
@@ -161,7 +119,6 @@ def compute_spatial_temporal_features(daily_df, idx, window=TIME_STEPS):
         result.append(np.nanstd(col))
         feature_names.append(f"{feat}_std")
 
-        # Linear slope (trend)
         try:
             slope = np.polyfit(np.arange(len(col)), col, 1)[0]
         except (np.linalg.LinAlgError, ValueError):
@@ -173,19 +130,14 @@ def compute_spatial_temporal_features(daily_df, idx, window=TIME_STEPS):
         feature_names.append(f"{feat}_min")
         result.append(np.nanmax(col))
         feature_names.append(f"{feat}_max")
-        result.append(col[-1])  # last value
+        result.append(col[-1])
         feature_names.append(f"{feat}_last")
-        result.append(col[-1] - col[0])  # net change
+        result.append(col[-1] - col[0])
         feature_names.append(f"{feat}_delta")
 
     return np.array(result, dtype=np.float64), feature_names
 
-
-# ============================================================================
-# 1. GA-RF Spatial Expert Stream
-# ============================================================================
 class GeneticAlgorithmFeatureSelector:
-    """Simple GA for selecting optimal spectral band combinations for RF."""
 
     def __init__(self, n_features, pop_size=30, n_generations=20,
                  crossover_rate=0.7, mutation_rate=0.1, max_features=10):
@@ -194,12 +146,11 @@ class GeneticAlgorithmFeatureSelector:
         self.n_generations = n_generations
         self.crossover_rate = crossover_rate
         self.mutation_rate = mutation_rate
-        self.max_features = max_features  # hard cap on selected features
+        self.max_features = max_features
 
     def _init_population(self):
         pop = []
         for _ in range(self.pop_size):
-            # Sparse initialization: select ~max_features features randomly
             chrom = np.zeros(self.n_features, dtype=int)
             n_sel = random.randint(2, min(self.max_features, self.n_features))
             indices = np.random.choice(self.n_features, n_sel, replace=False)
@@ -211,12 +162,10 @@ class GeneticAlgorithmFeatureSelector:
         selected = np.where(chrom == 1)[0]
         if len(selected) == 0:
             return -1e6
-        # Penalize selecting too many features (L0-style regularization)
         rf = RandomForestRegressor(n_estimators=50, random_state=SEED, n_jobs=-1)
         rf.fit(X_train[:, selected], y_train)
         preds = rf.predict(X_val[:, selected])
         mse = mean_squared_error(y_val, preds)
-        # Penalty: 2% MSE increase per feature beyond max_features
         n_excess = max(0, len(selected) - self.max_features)
         penalty = mse * 0.02 * n_excess
         return -(mse + penalty)
@@ -235,7 +184,6 @@ class GeneticAlgorithmFeatureSelector:
                 chrom[i] = 1 - chrom[i]
         if chrom.sum() == 0:
             chrom[random.randint(0, self.n_features - 1)] = 1
-        # If over max_features, randomly drop excess
         while chrom.sum() > self.max_features:
             active = np.where(chrom == 1)[0]
             drop = np.random.choice(active)
@@ -257,8 +205,7 @@ class GeneticAlgorithmFeatureSelector:
                 best_fitness = fitnesses[gen_best_idx]
                 best_chrom = pop[gen_best_idx].copy()
 
-            # Tournament selection
-            new_pop = [best_chrom.copy()]  # elitism
+            new_pop = [best_chrom.copy()]
             while len(new_pop) < self.pop_size:
                 i1, i2 = np.random.choice(self.pop_size, 2, replace=False)
                 p1 = pop[i1] if fitnesses[i1] > fitnesses[i2] else pop[i2]
@@ -278,10 +225,7 @@ class GeneticAlgorithmFeatureSelector:
         selected_indices = np.where(best_chrom == 1)[0]
         return selected_indices, best_chrom
 
-
 class SpatialExpertStream:
-    """GA-RF spatial expert: uses genetic algorithm to select spectral bands,
-    then trains a Random Forest on the selected features."""
 
     def __init__(self, band_names):
         self.band_names = band_names
@@ -297,7 +241,6 @@ class SpatialExpertStream:
         y_train = self.scaler_y.fit_transform(y_targets[train_mask])
         y_val = self.scaler_y.transform(y_targets[val_mask])
 
-        # Use mean of targets for GA fitness (multi-output)
         y_train_mean = y_train.mean(axis=1)
         y_val_mean = y_val.mean(axis=1)
 
@@ -313,7 +256,6 @@ class SpatialExpertStream:
         )
         self.rf_model.fit(X_train[:, self.selected_indices], y_train)
 
-        # Evaluate
         y_pred_val = self.rf_model.predict(X_val[:, self.selected_indices])
         y_pred_actual = self.scaler_y.inverse_transform(y_pred_val)
         y_val_actual = self.scaler_y.inverse_transform(y_val)
@@ -323,7 +265,6 @@ class SpatialExpertStream:
         return self
 
     def predict(self, X_spectral):
-        """Returns spatial feature embeddings (RF leaf node predictions)."""
         X_scaled = self.scaler_X.transform(X_spectral)
         return self.rf_model.predict(X_scaled[:, self.selected_indices])
 
@@ -347,13 +288,7 @@ class SpatialExpertStream:
         self.band_names = data["band_names"]
         return self
 
-
-# ============================================================================
-# 2. CEEMDAN Decomposition
-# ============================================================================
 def apply_ceemdan(df, feature_cols):
-    """Apply CEEMDAN decomposition to each feature column.
-    Returns decomposed DataFrame and max_imfs count."""
     print("  [CEEMDAN] Decomposing features...")
     ceemdan = _CEEMDAN_cls(ext_EMD=_EMD_cls())
     ceemdan.noise_seed(SEED)
@@ -365,13 +300,11 @@ def apply_ceemdan(df, feature_cols):
             all_imfs_raw[col] = imfs
         except Exception as e:
             print(f"    WARNING: CEEMDAN failed for {col}: {e}")
-            # Fallback: use original signal as single IMF
             all_imfs_raw[col] = df[col].values.reshape(1, -1)
 
     max_imfs = max(imfs.shape[0] for imfs in all_imfs_raw.values())
     print(f"  [CEEMDAN] Max IMFs: {max_imfs}")
 
-    # Pad all to max_imfs and build DataFrame
     all_imfs_df = pd.DataFrame(index=df.index)
     imf_columns = []
     for col in feature_cols:
@@ -387,10 +320,6 @@ def apply_ceemdan(df, feature_cols):
 
     return all_imfs_df, max_imfs, imf_columns
 
-
-# ============================================================================
-# 3. PyTorch Dataset and Temporal Model
-# ============================================================================
 class TimeSeriesDataset(Dataset):
     def __init__(self, X_temporal, X_spatial, X_context, y, mask=None):
         self.X_temporal = torch.FloatTensor(X_temporal)
@@ -406,24 +335,19 @@ class TimeSeriesDataset(Dataset):
         return (self.X_temporal[idx], self.X_spatial[idx],
                 self.X_context[idx], self.y[idx], self.mask[idx])
 
-
 class SelfAttention(nn.Module):
-    """Self-attention layer for temporal sequence weighting."""
     def __init__(self, hidden_size):
         super().__init__()
         self.W = nn.Linear(hidden_size, hidden_size)
         self.v = nn.Linear(hidden_size, 1, bias=False)
 
     def forward(self, x):
-        # x: (batch, seq_len, hidden)
         energy = torch.tanh(self.W(x))
         attention = torch.softmax(self.v(energy), dim=1)
         context = (attention * x).sum(dim=1)
         return context, attention
 
-
 class TemporalExpertStream(nn.Module):
-    """CEEMDAN-CNN-LSTM-SA temporal processing model."""
     def __init__(self, n_input_features, hidden_size=64):
         super().__init__()
         self.conv1 = nn.Conv1d(n_input_features, 64, kernel_size=3, padding=1)
@@ -438,20 +362,17 @@ class TemporalExpertStream(nn.Module):
         self.output_size = hidden_size
 
     def forward(self, x):
-        # x: (batch, time_steps, features)
-        x = x.permute(0, 2, 1)  # (batch, features, time_steps) for Conv1D
+        x = x.permute(0, 2, 1)
         x = self.relu(self.conv1(x))
         x = self.relu(self.conv2(x))
         x = self.pool(x)
         x = self.dropout(x)
-        x = x.permute(0, 2, 1)  # back to (batch, seq, features) for LSTM
+        x = x.permute(0, 2, 1)
         lstm_out, _ = self.lstm(x)
         context, attn_weights = self.attention(lstm_out)
         return context
 
-
 class TemporalHead(nn.Module):
-    """Prediction head for the temporal stream."""
     def __init__(self, hidden_size, n_targets):
         super().__init__()
         self.head = nn.Sequential(
@@ -463,9 +384,7 @@ class TemporalHead(nn.Module):
     def forward(self, x):
         return self.head(x)
 
-
 class SpatialHead(nn.Module):
-    """Prediction head for the spatial (GA-RF) stream."""
     def __init__(self, input_dim, n_targets):
         super().__init__()
         self.head = nn.Sequential(
@@ -477,56 +396,39 @@ class SpatialHead(nn.Module):
     def forward(self, x):
         return self.head(x)
 
-
 class AttentionFusionGate(nn.Module):
-    """Attention-based late fusion: learns dynamic per-sample weights for
-    each expert stream based on the hydro-met context and stream hidden states.
-
-    Outputs interpretable weights (w_temporal, w_spatial) that sum to 1,
-    and a fused prediction = w_temporal * temporal_pred + w_spatial * spatial_pred.
-    """
     def __init__(self, temporal_hidden, spatial_dim, context_dim, n_targets):
         super().__init__()
         gate_input = temporal_hidden + spatial_dim + context_dim
         self.gate = nn.Sequential(
             nn.Linear(gate_input, 64),
             nn.ReLU(),
-            nn.Linear(64, 2),  # 2 experts
+            nn.Linear(64, 2),
         )
         self.n_targets = n_targets
 
     def forward(self, temporal_hidden, spatial_feat, context_feat,
                 temporal_pred, spatial_pred):
-        # Compute attention weights from hidden representations + context
         gate_input = torch.cat([temporal_hidden, spatial_feat, context_feat], dim=-1)
-        logits = self.gate(gate_input)  # (batch, 2)
-        weights = torch.softmax(logits, dim=-1)  # (batch, 2)
+        logits = self.gate(gate_input)
+        weights = torch.softmax(logits, dim=-1)
 
-        w_temporal = weights[:, 0:1]  # (batch, 1)
-        w_spatial = weights[:, 1:2]   # (batch, 1)
+        w_temporal = weights[:, 0:1]
+        w_spatial = weights[:, 1:2]
 
-        # Weighted combination
         fused = w_temporal * temporal_pred + w_spatial * spatial_pred
 
         return fused, weights
 
-
 class FullModel(nn.Module):
-    """Two-stream model with attention-based late fusion.
-
-    Each stream independently predicts targets. An attention gate learns
-    dynamic weights based on context, producing interpretable fusion weights.
-    """
     def __init__(self, n_temporal_features, n_spatial_features,
                  n_context_features, n_targets):
         super().__init__()
         self.temporal_stream = TemporalExpertStream(n_temporal_features)
 
-        # Independent prediction heads
         self.temporal_head = TemporalHead(self.temporal_stream.output_size, n_targets)
         self.spatial_head = SpatialHead(n_spatial_features, n_targets)
 
-        # Attention-based fusion gate
         self.fusion_gate = AttentionFusionGate(
             temporal_hidden=self.temporal_stream.output_size,
             spatial_dim=n_spatial_features,
@@ -535,12 +437,10 @@ class FullModel(nn.Module):
         )
 
     def forward(self, x_temporal, x_spatial, x_context):
-        # Independent stream processing
         temporal_hidden = self.temporal_stream(x_temporal)
         temporal_pred = self.temporal_head(temporal_hidden)
         spatial_pred = self.spatial_head(x_spatial)
 
-        # Attention-based fusion
         fused_pred, fusion_weights = self.fusion_gate(
             temporal_hidden, x_spatial, x_context,
             temporal_pred, spatial_pred,
@@ -548,15 +448,9 @@ class FullModel(nn.Module):
 
         return fused_pred, temporal_pred, spatial_pred, fusion_weights
 
-
-# ============================================================================
-# 4. Data Pipeline
-# ============================================================================
-WQ_DIR = _WQ_DIR_DEFAULT  # overridden in __main__ if CLI args provided
-
+WQ_DIR = _WQ_DIR_DEFAULT
 
 def _load_raw_wq_samples(station, targets):
-    """Load actual WQ measurement dates and values (not interpolated)."""
     path = os.path.join(WQ_DIR, f"{station}_wq.csv")
     if not os.path.exists(path):
         return pd.DataFrame()
@@ -564,7 +458,6 @@ def _load_raw_wq_samples(station, targets):
     df["date"] = pd.to_datetime(df["ActivityStartDate"])
     df["ResultMeasureValue"] = pd.to_numeric(df["ResultMeasureValue"], errors="coerce")
 
-    # Map characteristic names to our target column names
     char_map = {
         "Phosphorus": "phosphorus",
         "Nitrogen": "nitrogen",
@@ -575,26 +468,18 @@ def _load_raw_wq_samples(station, targets):
     df["target_name"] = df["CharacteristicName"].map(char_map)
     df = df.dropna(subset=["target_name", "ResultMeasureValue"])
 
-    # Pivot to wide format: one row per date with target columns
     pivot = df.pivot_table(
         index="date", columns="target_name",
         values="ResultMeasureValue", aggfunc="mean"
     ).reset_index()
 
-    # Only keep dates that have at least one target we care about
     available = [t for t in targets if t in pivot.columns]
     if not available:
         return pd.DataFrame()
 
     return pivot
 
-
 def load_and_prepare_data(config_key):
-    """Load data and prepare train/val/test splits.
-
-    Key design: input features are daily-interpolated for temporal windows,
-    but targets come ONLY from actual WQ measurement dates.
-    """
     config = MODEL_CONFIGS[config_key]
     print(f"\n{'='*60}")
     print(f"Preparing data for: {config['name']}")
@@ -608,28 +493,23 @@ def load_and_prepare_data(config_key):
     all_spatial_at_t = []
     all_context_at_t = []
     all_y_at_t = []
-    all_masks = []  # for masked loss (1=real sample, 0=missing)
+    all_masks = []
     all_dates = []
 
     for station in config["stations"]:
-        # Load daily interpolated data (for input features)
         daily_path = os.path.join(DATA_DIR, f"{station}_daily.csv")
         daily_df = pd.read_csv(daily_path, parse_dates=["date"])
         daily_df = daily_df.sort_values("date").reset_index(drop=True)
 
-        # Compute spectral indices for spatial stream
         daily_df = compute_spectral_indices(daily_df)
 
-        # Load actual WQ measurement dates
         wq_samples = _load_raw_wq_samples(station, config["targets"])
         if wq_samples.empty:
             print(f"  WARNING: No WQ samples for {station}, skipping")
             continue
 
-        # Build date -> index mapping in daily data
         date_to_idx = {d: i for i, d in enumerate(daily_df["date"])}
 
-        # Find WQ sample dates that fall within our daily data (after TIME_STEPS days)
         sample_dates = sorted(wq_samples["date"].values)
         valid_sample_indices = []
         for sd in sample_dates:
@@ -645,28 +525,22 @@ def load_and_prepare_data(config_key):
         if len(valid_sample_indices) == 0:
             continue
 
-        # CEEMDAN on full daily input features (interpolated - this is fine for inputs)
         print(f"    Running CEEMDAN on {station}...")
         ceemdan_df, max_imfs, imf_cols = apply_ceemdan(daily_df, temporal_feature_cols)
         scaler_ceemdan = MinMaxScaler()
         ceemdan_scaled = scaler_ceemdan.fit_transform(ceemdan_df.values)
 
-        # Build sequences only for actual WQ sample dates
         spatial_feature_names = None
         for sample_date, daily_idx in valid_sample_indices:
-            # Temporal: 30-day window of CEEMDAN-decomposed input features
             temporal_seq = ceemdan_scaled[daily_idx - TIME_STEPS:daily_idx]
             all_temporal_sequences.append(temporal_seq)
 
-            # Spatial: temporal summary stats of spectral features over 30-day window
             spat_feats, spatial_feature_names = compute_spatial_temporal_features(
                 daily_df, daily_idx, window=TIME_STEPS)
             all_spatial_at_t.append(spat_feats)
 
-            # Context: hydro-met on the sample date
             all_context_at_t.append(daily_df.iloc[daily_idx][HYDRO_MET_FEATURES].values.astype(float))
 
-            # Target: actual WQ measurement (with mask for missing targets)
             wq_row = wq_samples[wq_samples["date"] == sample_date]
             target_vals = []
             mask_vals = []
@@ -675,21 +549,20 @@ def load_and_prepare_data(config_key):
                     target_vals.append(float(wq_row[t].values[0]))
                     mask_vals.append(1.0)
                 else:
-                    target_vals.append(0.0)  # placeholder
-                    mask_vals.append(0.0)  # masked out in loss
+                    target_vals.append(0.0)
+                    mask_vals.append(0.0)
 
             all_y_at_t.append(target_vals)
             all_masks.append(mask_vals)
             all_dates.append(sample_date)
 
     X_temporal = np.array(all_temporal_sequences)
-    X_spatial_seq = np.nan_to_num(np.array(all_spatial_at_t), nan=0.0)  # handle NaN from stats
+    X_spatial_seq = np.nan_to_num(np.array(all_spatial_at_t), nan=0.0)
     X_context_seq = np.array(all_context_at_t)
     y_seq = np.array(all_y_at_t)
     mask_seq = np.array(all_masks)
     dates = np.array(all_dates)
 
-    # Set global SPATIAL_FEATURES for GA-RF band naming
     global SPATIAL_FEATURES
     SPATIAL_FEATURES = spatial_feature_names
 
@@ -706,7 +579,6 @@ def load_and_prepare_data(config_key):
         n_real = int(mask_seq[:, i].sum())
         print(f"      {t}: {n_real}/{n_samples} real samples")
 
-    # --- Train/Val/Test split (70/15/15 chronological) ---
     n = n_samples
     train_end = int(n * 0.70)
     val_end = int(n * 0.85)
@@ -731,20 +603,13 @@ def load_and_prepare_data(config_key):
         "config": config,
     }
 
-
-# ============================================================================
-# 5. Training Loop
-# ============================================================================
 def masked_mse_loss(pred, target, mask):
-    """MSE loss that only considers targets with real measurements."""
     diff = (pred - target) ** 2
     masked_diff = diff * mask
-    # Average over non-masked elements
     n_valid = mask.sum()
     if n_valid == 0:
         return torch.tensor(0.0, device=pred.device, requires_grad=True)
     return masked_diff.sum() / n_valid
-
 
 def train_full_model(config_key):
     set_seed()
@@ -757,7 +622,6 @@ def train_full_model(config_key):
     val_sl = splits["val"]
     test_sl = splits["test"]
 
-    # --- Scale targets (fit on TRAIN only, using masked real values) ---
     scaler_y = MinMaxScaler()
     y_train = data["y"][train_sl]
     mask_train = data["mask"][train_sl]
@@ -770,7 +634,6 @@ def train_full_model(config_key):
     scaler_y.fit(y_fit)
     y_scaled = scaler_y.transform(data["y"])
 
-    # --- Scale spatial and context features (fit on TRAIN only) ---
     scaler_spatial = MinMaxScaler()
     scaler_spatial.fit(data["X_spatial"][train_sl])
     X_spatial_scaled = scaler_spatial.transform(data["X_spatial"])
@@ -779,9 +642,6 @@ def train_full_model(config_key):
     scaler_context.fit(data["X_context"][train_sl])
     X_context_scaled = scaler_context.transform(data["X_context"])
 
-    # ===========================================
-    # Train GA-RF Spatial Stream
-    # ===========================================
     print(f"\n{'='*60}")
     print("Training GA-RF Spatial Expert Stream")
     print(f"{'='*60}")
@@ -813,15 +673,11 @@ def train_full_model(config_key):
         X_t = spatial_stream.scaler_X.transform(X_spatial_scaled[train_sl])
         spatial_stream.rf_model.fit(X_t, spatial_stream.scaler_y.transform(y_scaled[train_sl]))
 
-    # Get spatial predictions as features for the neural net
     spatial_preds = spatial_stream.predict(data["X_spatial"])
     scaler_spatial_preds = MinMaxScaler()
     scaler_spatial_preds.fit(spatial_preds[train_sl])
     spatial_preds_scaled = scaler_spatial_preds.transform(spatial_preds)
 
-    # ===========================================
-    # Build PyTorch Datasets
-    # ===========================================
     train_ds = TimeSeriesDataset(
         data["X_temporal"][train_sl], spatial_preds_scaled[train_sl],
         X_context_scaled[train_sl], y_scaled[train_sl], data["mask"][train_sl])
@@ -836,9 +692,6 @@ def train_full_model(config_key):
     val_loader = DataLoader(val_ds, batch_size=BATCH_SIZE)
     test_loader = DataLoader(test_ds, batch_size=BATCH_SIZE)
 
-    # ===========================================
-    # Build and Train Full Model
-    # ===========================================
     print(f"\n{'='*60}")
     print("Training Attention-Based Two-Stream Fusion Model")
     print(f"{'='*60}")
@@ -862,11 +715,9 @@ def train_full_model(config_key):
     patience_counter = 0
     train_losses, val_losses = [], []
 
-    # Auxiliary loss weight for individual stream heads
     AUX_WEIGHT = 0.3
 
     for epoch in range(EPOCHS):
-        # --- Train ---
         model.train()
         epoch_loss = 0
         n_samples = 0
@@ -877,7 +728,6 @@ def train_full_model(config_key):
             optimizer.zero_grad()
             fused, temp_pred, spat_pred, weights = model(x_temp, x_spat, x_ctx)
 
-            # Combined loss: fused + auxiliary per-stream losses
             loss_fused = masked_mse_loss(fused, y_batch, m_batch)
             loss_temp = masked_mse_loss(temp_pred, y_batch, m_batch)
             loss_spat = masked_mse_loss(spat_pred, y_batch, m_batch)
@@ -891,7 +741,6 @@ def train_full_model(config_key):
         epoch_loss = epoch_loss / max(n_samples, 1)
         train_losses.append(epoch_loss)
 
-        # --- Validate ---
         model.eval()
         val_loss, val_n = 0, 0
         with torch.no_grad():
@@ -924,9 +773,6 @@ def train_full_model(config_key):
     model.load_state_dict(best_state)
     model.eval()
 
-    # ===========================================
-    # Evaluate: Per-stream + Fused + Weights
-    # ===========================================
     print(f"\n{'='*60}")
     print("Test Set Evaluation (Per-Stream + Fused)")
     print(f"{'='*60}")
@@ -946,17 +792,15 @@ def train_full_model(config_key):
     fused_sc = np.concatenate(all_fused)
     temp_sc = np.concatenate(all_temp)
     spat_sc = np.concatenate(all_spat)
-    test_weights = np.concatenate(all_weights)   # (n_test, 2)
+    test_weights = np.concatenate(all_weights)
     y_true_sc = np.concatenate(all_true)
     test_masks = np.concatenate(all_masks_out)
 
-    # Inverse transform
     fused_pred = scaler_y.inverse_transform(fused_sc)
     temp_pred_inv = scaler_y.inverse_transform(temp_sc)
     spat_pred_inv = scaler_y.inverse_transform(spat_sc)
     y_true = scaler_y.inverse_transform(y_true_sc)
 
-    # Compute per-stream and fused metrics
     def _compute_metrics(y_true, y_pred, mask, targets):
         m = {}
         for i, t in enumerate(targets):
@@ -988,14 +832,10 @@ def train_full_model(config_key):
                 print(f"  {t:>25s} | {label:>10s} | {'SKIP':>10s} | {'SKIP':>10s} | {'SKIP':>8s} | {v['n_samples']}")
         print("  " + "-" * 80)
 
-    # Attention weight analysis
     w_temp_mean = test_weights[:, 0].mean()
     w_spat_mean = test_weights[:, 1].mean()
     print(f"\n  Avg attention weights: Temporal={w_temp_mean:.4f}, Spatial={w_spat_mean:.4f}")
 
-    # ===========================================
-    # Save Everything
-    # ===========================================
     run_tag = globals().get("_ACTIVE_RUN_TAG", "")
     tag_suffix = f"_{run_tag}" if run_tag else ""
     save_dir = os.path.join(BASE_DIR, "trained_models", config_key + tag_suffix)
@@ -1031,14 +871,10 @@ def train_full_model(config_key):
             "epochs_trained": len(train_losses),
         }, f, indent=2, default=str)
 
-    # ===========================================
-    # Generate Comprehensive Plots
-    # ===========================================
     plots_dir = os.path.join(save_dir, "plots")
     os.makedirs(plots_dir, exist_ok=True)
     test_dates = data["dates"][test_sl]
 
-    # 1. Loss curves
     plt.figure(figsize=(10, 5))
     plt.plot(train_losses, label="Train")
     plt.plot(val_losses, label="Validation")
@@ -1050,14 +886,12 @@ def train_full_model(config_key):
     plt.savefig(os.path.join(plots_dir, "loss_curves.png"), dpi=150, bbox_inches="tight")
     plt.close()
 
-    # 2. Per-target: 3-way comparison (temporal vs spatial vs fused)
     for i, target in enumerate(config["targets"]):
         valid = test_masks[:, i] == 1
         if valid.sum() < 2:
             continue
         fig, axes = plt.subplots(2, 1, figsize=(15, 10), gridspec_kw={"height_ratios": [3, 1]})
 
-        # Top: predictions
         ax = axes[0]
         ax.plot(test_dates[valid], y_true[valid, i], "ko-", label="Actual", ms=6)
         ax.plot(test_dates[valid], temp_pred_inv[valid, i], "b^--", label=f"Temporal (R²={metrics_temporal[target]['R2']:.3f})", ms=5, alpha=0.8)
@@ -1068,7 +902,6 @@ def train_full_model(config_key):
         ax.legend()
         ax.grid(True)
 
-        # Bottom: attention weights over time
         ax2 = axes[1]
         ax2.bar(test_dates[valid], test_weights[valid, 0], width=5, label="Temporal weight", color="steelblue", alpha=0.7)
         ax2.bar(test_dates[valid], test_weights[valid, 1], width=5, bottom=test_weights[valid, 0], label="Spatial weight", color="coral", alpha=0.7)
@@ -1082,7 +915,6 @@ def train_full_model(config_key):
         plt.savefig(os.path.join(plots_dir, f"stream_comparison_{target}.png"), dpi=150, bbox_inches="tight")
         plt.close()
 
-    # 3. Attention weights distribution
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
     axes[0].hist(test_weights[:, 0], bins=20, color="steelblue", alpha=0.8, edgecolor="black")
     axes[0].set_xlabel("Temporal Weight")
@@ -1103,7 +935,6 @@ def train_full_model(config_key):
     plt.savefig(os.path.join(plots_dir, "attention_weights.png"), dpi=150, bbox_inches="tight")
     plt.close()
 
-    # 4. Attention weights vs hydro-met context
     context_test = X_context_scaled[test_sl]
     context_names = HYDRO_MET_FEATURES
     fig, axes = plt.subplots(1, len(context_names), figsize=(5 * len(context_names), 4))
@@ -1121,7 +952,6 @@ def train_full_model(config_key):
     plt.savefig(os.path.join(plots_dir, "weights_vs_context.png"), dpi=150, bbox_inches="tight")
     plt.close()
 
-    # 5. Per-stream accuracy bar chart
     targets_with_data = [t for t in config["targets"] if metrics_fused[t]["R2"] is not None]
     if targets_with_data:
         x_pos = np.arange(len(targets_with_data))
@@ -1150,12 +980,7 @@ def train_full_model(config_key):
 
     return model, all_metrics
 
-
-# ============================================================================
-# Main
-# ============================================================================
 if __name__ == "__main__":
-    # CLI: python train_model.py [wq_dir] [run_tag]
     if len(sys.argv) >= 2:
         WQ_DIR = os.path.join(BASE_DIR, sys.argv[1]) if not os.path.isabs(sys.argv[1]) else sys.argv[1]
     if len(sys.argv) >= 3:

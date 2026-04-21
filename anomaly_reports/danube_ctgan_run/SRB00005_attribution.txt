@@ -1,0 +1,19 @@
+POLLUTION ATTRIBUTION REPORT
+Station: Banatska Palanka — downstream of Belgrade-Pancevo-Smederevo cluster. Hesteel Serbia (steel, EC+metals), Elixir Prahovo (fertilizers). Elevated EC/metals.
+Date: 2026-04-03
+============================================================
+
+## MOST PROBABLE POLLUTION SOURCES
+The most probable pollution sources are Hesteel Serbia Smederevo (steel plant) and Elixir Group Prahovo (fertilizers), ranked by likelihood based on the elevated EC and metals detected. The chlorophyll_a anomalies suggest an increase in nutrient levels, which could be attributed to fertilizer runoff from Elixir Group Prahovo. Hesteel Serbia Smederevo is also a likely source due to its proximity to the monitoring station and history of EC and heavy metal pollution. The combination of these two sources could be exacerbating the water quality issues in the area. The likelihood of these sources is further supported by the parameter signatures and temporal patterns observed.
+
+## PARAMETER SIGNATURES ANALYSIS
+The elevated chlorophyll_a levels (0.0532 and 0.061) indicate an increase in nutrient levels, likely due to fertilizer runoff or other nutrient-rich pollution sources. The parameter signature suggests a pollution type characterized by high nutrient levels, which can lead to eutrophication and harmful algal blooms. The lack of other parameter anomalies, such as BOD or DO depletion, suggests that the pollution source is likely related to fertilizer or agricultural runoff rather than industrial or municipal wastewater. The chlorophyll_a anomalies are significant, with severity levels marked as HIGH, indicating a substantial impact on water quality.
+
+## TEMPORAL PATTERNS
+The temporal patterns of the anomalies suggest a potential seasonal component, with the first anomaly occurring in July 2017 and the second in April 2019. This could indicate that the pollution source is more active during certain times of the year, such as during fertilizer application or harvesting seasons. However, the limited number of anomaly events makes it difficult to establish a clear temporal pattern. Further monitoring and analysis are needed to confirm any seasonal or event-driven patterns. The timing of the anomalies could also be related to changes in water flow or precipitation patterns.
+
+## RECOMMENDED INVESTIGATION ACTIONS
+To further investigate the pollution sources, it is recommended to inspect the Hesteel Serbia Smederevo steel plant and Elixir Group Prahovo fertilizer facility for potential environmental violations. Water and soil samples should be collected from these facilities, as well as from the surrounding area, to analyze for nutrient and heavy metal levels. Monitoring should also be conducted during different times of the year to capture any seasonal patterns. Additionally, samples should be collected from the Danube River upstream and downstream of the suspected pollution sources to determine the extent of the impact.
+
+## UNCERTAINTY & ALTERNATIVE EXPLANATIONS
+Natural causes, such as algal blooms or changes in water flow, could be contributing to the elevated chlorophyll_a levels. Upstream influences, such as pollution from other industrial or agricultural sources, could also be affecting water quality. Data artefacts, such as sampling or analytical errors, should be ruled out through quality control and quality assurance procedures. Alternative explanations, such as changes in land use or climate patterns, should also be considered. However, the proximity of the monitoring station to known industrial sources and the parameter signatures suggest that anthropogenic pollution is the most likely cause of the anomalies.

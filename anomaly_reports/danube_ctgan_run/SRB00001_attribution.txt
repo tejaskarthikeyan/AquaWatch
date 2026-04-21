@@ -1,0 +1,19 @@
+POLLUTION ATTRIBUTION REPORT
+Station: Bezdan — entry into Serbia from Hungary. Predominantly agricultural Vojvodina plain upstream. DTD irrigation canal. Minimal industry.
+Date: 2026-04-03
+============================================================
+
+## MOST PROBABLE POLLUTION SOURCES
+The most probable pollution sources are agricultural runoff and the DTD irrigation canal, given the frequent anomalies in chlorophyll_a and total_phosphorus. The presence of high total_phosphorus levels, such as 0.93 mg/L on 2013-10-02 and 0.236 mg/L on 2022-01-05, suggests fertilizer application in the surrounding agricultural areas. The Vojvodina Agriculture (diffuse) source is likely contributing to these anomalies, as it is a known source of NO3-N and TP via the DTD canal. The Elixir Group Prahovo (fertilizers) and HIP Azotara Pancevo (nitrogen fertilizers) facilities may also be contributing to the elevated phosphorus and nitrogen levels.
+
+## PARAMETER SIGNATURES ANALYSIS
+The anomalous chlorophyll_a values, such as 0.0628 mg/L on 2014-04-02 and 0.1132 mg/L on 2017-06-14, indicate an excess of nutrients in the water, likely due to agricultural runoff or fertilizer application. The total_phosphorus anomalies, such as 0.93 mg/L on 2013-10-02, suggest a point source of phosphorus pollution, potentially from fertilizer production or application. The parameter signatures suggest a non-point source pollution type, with nutrients and fertilizers being the primary pollutants. The absence of other parameter anomalies, such as BOD or hydrocarbons, rules out industrial sources like HIP Petrohemija Pancevo or NIS Rafinerija Pancevo.
+
+## TEMPORAL PATTERNS
+The temporal patterns of the anomalies suggest a seasonal component, with most anomalies occurring during the spring and summer months (April to July). This pattern is consistent with agricultural runoff, as fertilizer application and irrigation are more frequent during these months. The anomalies also appear to be more frequent during periods of high water flow, which may indicate that the pollution sources are more pronounced during these times. The lack of anomalies during the winter months may be due to reduced agricultural activity and lower water flow.
+
+## RECOMMENDED INVESTIGATION ACTIONS
+To further investigate the pollution sources, it is recommended to inspect the DTD irrigation canal and surrounding agricultural areas for signs of fertilizer application and runoff. Water samples should be collected from the canal and nearby waterways to analyze for nutrient and fertilizer levels. The Elixir Group Prahovo and HIP Azotara Pancevo facilities should also be inspected for potential point source pollution. Sampling should be conducted during the spring and summer months to capture the seasonal patterns of the anomalies. Additionally, soil and water samples should be collected from the agricultural areas to analyze for fertilizer residues and nutrient levels.
+
+## UNCERTAINTY & ALTERNATIVE EXPLANATIONS
+Natural causes, such as algal blooms or upstream influences, may be contributing to the anomalies, but the consistent pattern of nutrient and fertilizer anomalies suggests a human-induced source. Data artefacts, such as sampling or analytical errors, should be ruled out by verifying the sampling and analysis protocols. Upstream influences, such as pollution from the Hungarian section of the Danube River, should be considered, but the lack of similar anomalies in the upstream section suggests a local source. Alternative explanations, such as sewage or industrial pollution, are less likely given the parameter signatures and the lack of other anomaly types.

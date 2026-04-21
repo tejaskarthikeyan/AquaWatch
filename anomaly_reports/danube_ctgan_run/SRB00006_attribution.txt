@@ -1,0 +1,19 @@
+POLLUTION ATTRIBUTION REPORT
+Station: Tekija/Iron Gates — Djerdap reservoir (hydroelectric dam). Seasonal stratification affects DO. Accumulation of upstream contaminants. Last Serbian station.
+Date: 2026-04-03
+============================================================
+
+## MOST PROBABLE POLLUTION SOURCES
+The most probable pollution sources are HIP Azotara Pancevo (nitrogen fertilizers) and Vojvodina Agriculture (diffuse), given the frequent anomalies in total phosphorus and the single nitrate_n anomaly. The high severity of total phosphorus anomalies, such as the critical values of 0.431 and 0.68, suggests a significant input of phosphorus-rich pollutants. The presence of these anomalies near the Serbian Danube section, where these industrial and agricultural sources are located, further supports this attribution. The Belgrade Municipal WWTP (inadequate) is also a potential contributor, particularly for the total phosphorus anomalies.
+
+## PARAMETER SIGNATURES ANALYSIS
+The total phosphorus anomalies, with values ranging from 0.299 to 0.68, indicate a significant input of phosphorus-rich pollutants, likely from agricultural runoff or inadequate wastewater treatment. The single nitrate_n anomaly, with a value of 2.7088, suggests a point source of nitrogen pollution, potentially from HIP Azotara Pancevo (nitrogen fertilizers). The dissolved oxygen anomaly, with a value of 5.7, may indicate a localized depletion of oxygen, potentially due to organic pollution from sources like NIS Rafinerija Pancevo (oil refinery) or Belgrade Municipal WWTP (inadequate). The parameter signatures suggest a mix of agricultural, industrial, and municipal pollution sources.
+
+## TEMPORAL PATTERNS
+The temporal patterns show a clustering of total phosphorus anomalies during the summer and early fall months (e.g., 2015-06-25, 2020-05-05, 2020-09-15, 2021-04-20), which may be related to agricultural activities and runoff. The single nitrate_n anomaly occurred in late summer (2020-08-18), which could be linked to fertilizer application and subsequent runoff. The dissolved oxygen anomaly occurred in mid-summer (2021-07-20), potentially related to increased organic pollution during warm weather. These patterns suggest that seasonal agricultural activities and weather-related factors may contribute to the pollution anomalies.
+
+## RECOMMENDED INVESTIGATION ACTIONS
+To further investigate the pollution sources, it is recommended to inspect the facilities of HIP Azotara Pancevo (nitrogen fertilizers) and Belgrade Municipal WWTP (inadequate) for potential phosphorus and nitrogen pollution. Water samples should be collected from the Serbian Danube section, particularly during summer and early fall months, to analyze for total phosphorus, nitrate_n, and dissolved oxygen. Additionally, samples should be collected from the DTD canal to assess the contribution of Vojvodina Agriculture (diffuse) to the pollution anomalies. Inspections and sampling should be conducted during both low and high flow conditions to account for varying pollution transport mechanisms.
+
+## UNCERTAINTY & ALTERNATIVE EXPLANATIONS
+Natural causes, such as algal blooms or sediment resuspension, could contribute to the total phosphorus and dissolved oxygen anomalies. Upstream influences from other Danube River tributaries or sources could also affect the water quality at the Tekija/Iron Gates station. Data artefacts, such as sampling or analytical errors, should be ruled out by verifying the sampling and analytical protocols. Alternative explanations, such as climate-driven changes in precipitation or temperature, should be considered when interpreting the temporal patterns of pollution anomalies.

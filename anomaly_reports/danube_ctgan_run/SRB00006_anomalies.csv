@@ -1,0 +1,31 @@
+date,param,value,z_score,method,severity,note
+2015-06-25,total_phosphorus,0.431,7.01,z_score,HIGH,
+2015-06-25,total_phosphorus,0.431,,threshold,CRITICAL,EU WFD >0.25 = high risk eutrophication
+2020-05-05,total_phosphorus,0.359,,threshold,HIGH,EU WFD >0.25 = high risk eutrophication
+2020-07-14,chlorophyll_a,0.0102,3.38,z_score,MEDIUM,
+2020-07-14,dissolved_oxygen,6.7,,isolation_forest,MEDIUM,
+2020-07-14,total_phosphorus,0.103,,isolation_forest,MEDIUM,
+2020-07-14,nitrate_n,0.6998,,isolation_forest,MEDIUM,
+2020-07-14,electrical_conductance,322.0,,isolation_forest,MEDIUM,
+2020-07-14,oxygen_demand,2.0,,isolation_forest,MEDIUM,
+2020-07-14,chlorophyll_a,0.0102,,isolation_forest,MEDIUM,
+2020-08-18,nitrate_n,2.7088,5.36,z_score,HIGH,
+2020-09-15,total_phosphorus,0.299,,threshold,HIGH,EU WFD >0.25 = high risk eutrophication
+2020-10-13,total_phosphorus,0.411,,threshold,CRITICAL,EU WFD >0.25 = high risk eutrophication
+2020-12-08,total_phosphorus,0.68,4.7,z_score,HIGH,
+2020-12-08,total_phosphorus,0.68,,threshold,CRITICAL,EU WFD >0.25 = high risk eutrophication
+2021-04-20,total_phosphorus,0.392,,threshold,CRITICAL,EU WFD >0.25 = high risk eutrophication
+2021-04-20,electrical_conductance,396.0,,isolation_forest,MEDIUM,
+2021-04-20,oxygen_demand,3.1,,isolation_forest,MEDIUM,
+2021-04-20,nitrate_n,0.4966,,isolation_forest,MEDIUM,
+2021-04-20,total_phosphorus,0.392,,isolation_forest,MEDIUM,
+2021-04-20,dissolved_oxygen,10.0,,isolation_forest,MEDIUM,
+2021-04-20,chlorophyll_a,0.0037,,isolation_forest,MEDIUM,
+2021-06-15,total_phosphorus,0.562,3.55,z_score,MEDIUM,
+2021-06-15,total_phosphorus,0.562,,threshold,CRITICAL,EU WFD >0.25 = high risk eutrophication
+2021-07-20,dissolved_oxygen,5.7,,threshold,HIGH,EU WFD <6 = poor ecological status
+2021-07-20,total_phosphorus,0.34,,threshold,HIGH,EU WFD >0.25 = high risk eutrophication
+2021-10-20,total_phosphorus,0.32,,threshold,HIGH,EU WFD >0.25 = high risk eutrophication
+2022-08-16,total_phosphorus,0.318,,threshold,HIGH,EU WFD >0.25 = high risk eutrophication
+2022-10-06,total_phosphorus,0.305,,threshold,HIGH,EU WFD >0.25 = high risk eutrophication
+2023-01-24,total_phosphorus,0.253,,threshold,HIGH,EU WFD >0.25 = high risk eutrophication

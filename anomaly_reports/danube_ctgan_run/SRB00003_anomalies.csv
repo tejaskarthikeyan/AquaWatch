@@ -1,0 +1,30 @@
+date,param,value,z_score,method,severity,note
+2015-02-18,electrical_conductance,590.0,3.41,z_score,MEDIUM,
+2015-08-21,dissolved_oxygen,5.9,,threshold,HIGH,EU WFD <6 = poor ecological status
+2016-02-18,total_phosphorus,0.272,3.91,z_score,MEDIUM,
+2016-02-18,total_phosphorus,0.272,,threshold,HIGH,EU WFD >0.25 = high risk eutrophication
+2016-04-20,oxygen_demand,4.3,3.09,z_score,MEDIUM,
+2018-03-22,oxygen_demand,5.3,,threshold,HIGH,EU WFD >5 = moderate BOD load
+2018-03-22,oxygen_demand,5.3,4.05,z_score,MEDIUM,
+2018-08-15,dissolved_oxygen,5.6,,threshold,HIGH,EU WFD <6 = poor ecological status
+2019-04-23,chlorophyll_a,0.0526,,threshold,HIGH,Algal bloom indicator
+2019-04-23,chlorophyll_a,0.0526,3.16,z_score,MEDIUM,
+2019-08-21,nitrate_n,0.9029,,isolation_forest,MEDIUM,
+2019-08-21,electrical_conductance,347.0,,isolation_forest,MEDIUM,
+2019-08-21,oxygen_demand,2.95,,isolation_forest,MEDIUM,
+2019-08-21,chlorophyll_a,0.0365,,isolation_forest,MEDIUM,
+2019-08-21,total_phosphorus,0.073,,isolation_forest,MEDIUM,
+2019-08-21,dissolved_oxygen,8.8,,isolation_forest,MEDIUM,
+2020-08-19,total_phosphorus,0.456,4.6,z_score,HIGH,
+2020-08-19,total_phosphorus,0.456,,threshold,CRITICAL,EU WFD >0.25 = high risk eutrophication
+2021-09-22,total_phosphorus,0.26,,threshold,HIGH,EU WFD >0.25 = high risk eutrophication
+2022-03-16,total_phosphorus,0.266,,threshold,HIGH,EU WFD >0.25 = high risk eutrophication
+2022-05-18,oxygen_demand,5.6,,threshold,HIGH,EU WFD >5 = moderate BOD load
+2022-05-18,oxygen_demand,5.6,3.69,z_score,MEDIUM,
+2023-08-16,total_phosphorus,0.327,,threshold,HIGH,EU WFD >0.25 = high risk eutrophication
+2023-08-16,chlorophyll_a,0.0027,,isolation_forest,MEDIUM,
+2023-08-16,electrical_conductance,318.0,,isolation_forest,MEDIUM,
+2023-08-16,nitrate_n,0.2935,,isolation_forest,MEDIUM,
+2023-08-16,dissolved_oxygen,7.1,,isolation_forest,MEDIUM,
+2023-08-16,oxygen_demand,4.6,,isolation_forest,MEDIUM,
+2023-08-16,total_phosphorus,0.327,,isolation_forest,MEDIUM,

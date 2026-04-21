@@ -2,6 +2,9 @@
 tifs/
 shapefile/
 
+# Claude Code internal memory
+.claude/
+
 # Python
 __pycache__/
 *.pyc

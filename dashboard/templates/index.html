@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AquaWatch — River Water Quality Intelligence</title>
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Flatpickr Date Picker -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     LOADING SCREEN
+     ══════════════════════════════════════════════════════════ -->
+<div id="loading-screen">
+  <div class="ls-logo">AquaWatch</div>
+  <div class="ls-sub">River Water Quality Intelligence</div>
+  <div class="ls-progress-wrap">
+    <div class="ls-progress-bar" id="ls-bar"></div>
+  </div>
+  <div class="ls-status" id="ls-status">Initialising…</div>
+
+  <div class="wave-container">
+    <div class="wave wave1">
+      <svg viewBox="0 0 1440 130" preserveAspectRatio="none">
+        <path d="M0,50 C200,90 400,10 600,50 C800,90 1000,10 1200,50 C1320,70 1380,30 1440,50 L1440,130 L0,130 Z"
+              fill="rgba(61,143,132,.28)"/>
+      </svg>
+    </div>
+    <div class="wave wave2">
+      <svg viewBox="0 0 1440 130" preserveAspectRatio="none">
+        <path d="M0,70 C260,30 520,110 780,70 C1040,30 1240,110 1440,70 L1440,130 L0,130 Z"
+              fill="rgba(32,70,60,.4)"/>
+      </svg>
+    </div>
+    <div class="wave wave3">
+      <svg viewBox="0 0 1440 130" preserveAspectRatio="none">
+        <path d="M0,90 C200,50 400,110 640,90 C880,70 1080,110 1280,80 C1360,65 1400,100 1440,90 L1440,130 L0,130 Z"
+              fill="rgba(20,50,40,.5)"/>
+      </svg>
+    </div>
+  </div>
+  <div class="debris"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     POLLUTION ALERT CONTAINER  (fixed, top-right)
+     ══════════════════════════════════════════════════════════ -->
+<div id="alert-container"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MAIN APP
+     ══════════════════════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- ── Header ────────────────────────────────────────────── -->
+  <header id="header">
+    <div class="brand">Aqua<span>Watch</span></div>
+    <div class="header-spacer"></div>
+    <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+    <div class="header-clock" id="header-clock"></div>
+    <button id="theme-toggle" title="Switch to light mode">
+      <i class="fas fa-sun"></i>
+    </button>
+  </header>
+
+  <!-- ── Sidebar ───────────────────────────────────────────── -->
+  <nav id="sidebar">
+    <div class="sidebar-section">Navigation</div>
+
+    <div class="nav-item active" data-view="map">
+      <i class="fas fa-map"></i><span>River Map</span>
+    </div>
+    <div class="nav-item" data-view="charts">
+      <i class="fas fa-chart-line"></i><span>Charts &amp; Analysis</span>
+    </div>
+    <div class="nav-item" data-view="statistics">
+      <i class="fas fa-table-list"></i><span>Statistics</span>
+    </div>
+    <div class="nav-item" data-view="predictions">
+      <i class="fas fa-brain"></i><span>AI Predictions</span>
+    </div>
+    <div class="nav-item" data-view="industries">
+      <i class="fas fa-industry"></i><span>Pollution Sources</span>
+    </div>
+    <div class="nav-item" data-view="govt">
+      <i class="fas fa-landmark"></i><span>Govt Advisory</span>
+    </div>
+    <div class="nav-item" data-view="comparison">
+      <i class="fas fa-code-compare"></i><span>Model vs Actual</span>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="nav-item" data-view="chat">
+      <i class="fas fa-comments"></i><span>AI Assistant</span>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">Station WQI</div>
+    <div id="sidebar-wqi-cards"></div>
+  </nav>
+
+  <!-- ── Main ──────────────────────────────────────────────── -->
+  <main id="main">
+
+    <!-- ══════════════════════════════════════════════════════
+         MAP
+         ══════════════════════════════════════════════════════ -->
+    <section id="map-view" class="view active">
+      <div id="leaflet-map"></div>
+
+      <div class="map-toolbar">
+        <select class="select-styled" id="river-select" style="font-size:.78rem;padding:5px 10px;height:32px">
+          <option value="danube">Danube River</option>
+          <option value="mississippi">Mississippi River</option>
+        </select>
+        <button class="map-control-btn active" id="btn-toggle-industry">
+          <i class="fas fa-industry"></i> Pollution Sources
+        </button>
+        <button class="map-control-btn" id="btn-toggle-heatmap">
+          <i class="fas fa-layer-group"></i> Heatmap
+        </button>
+      </div>
+
+      <div class="map-date-bar">
+        <label>DATE</label>
+        <input type="date" class="date-input" id="map-date-input">
+        <span style="color:var(--text-muted);font-size:.74rem">Change date to view historical pollution</span>
+      </div>
+
+      <div class="map-legend">
+        <h5>Pollution Index</h5>
+        <div class="legend-row"><div class="legend-dot" style="background:#5a9e57"></div> Excellent (&lt;20)</div>
+        <div class="legend-row"><div class="legend-dot" style="background:#3d8f84"></div> Good (20–35)</div>
+        <div class="legend-row"><div class="legend-dot" style="background:#c4893a"></div> Moderate (35–50)</div>
+        <div class="legend-row"><div class="legend-dot" style="background:#c07030"></div> Poor (50–65)</div>
+        <div class="legend-row"><div class="legend-dot" style="background:#b84545"></div> Critical (&gt;65)</div>
+        <div style="margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.08)">
+          <div class="legend-row"><div class="legend-dot" style="border-radius:2px;transform:rotate(45deg);background:#c4893a"></div> Industry</div>
+          <div class="legend-row"><div class="legend-dot" style="background:#5a9e57"></div> Monitoring station</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════
+         CHARTS
+         ══════════════════════════════════════════════════════ -->
+    <section id="charts-view" class="view">
+      <div class="section-header">
+        <div class="section-title"><i class="fas fa-chart-line text-teal"></i> &nbsp;Charts &amp; Analysis</div>
+      </div>
+
+      <div class="toolbar">
+        <select class="select-styled" id="chart-station">
+          <option value="SRB00001">Bezdan (km 1425)</option>
+          <option value="SRB00040">Bogojevo (km 1367)</option>
+          <option value="SRB00002">Novi Sad (km 1255)</option>
+          <option value="SRB00041">Stari Slankamen (km 1214)</option>
+          <option value="SRB00003" selected>Zemun / Belgrade (km 1174)</option>
+          <option value="SRB00005">Banatska Palanka (km 1079)</option>
+          <option value="SRB00006">Tekija / Iron Gates (km 943)</option>
+        </select>
+
+        <div class="btn-group" id="gran-group">
+          <button onclick="setGran('daily')">Daily</button>
+          <button onclick="setGran('monthly')" class="active">Monthly</button>
+          <button onclick="setGran('yearly')">Yearly</button>
+        </div>
+
+        <input type="date" class="date-input" id="chart-start" value="2018-01-01">
+        <span style="color:var(--text-muted)">→</span>
+        <input type="date" class="date-input" id="chart-end">
+
+        <select class="select-styled" id="chart-type">
+          <option value="line" selected>Line</option>
+          <option value="bar">Bar</option>
+        </select>
+
+        <select class="select-styled" id="chart-param">
+          <option value="dissolved_oxygen" selected>Dissolved Oxygen (mg/L)</option>
+          <option value="nitrate_n">Nitrate-N (mg/L)</option>
+          <option value="total_phosphorus">Total Phosphorus (mg/L)</option>
+          <option value="electrical_conductance">Electrical Conductance (μS/cm)</option>
+          <option value="oxygen_demand">Oxygen Demand (mg/L)</option>
+          <option value="chlorophyll_a">Chlorophyll-a (mg/L)</option>
+          <option value="turbidity">Turbidity (NTU)</option>
+          <option value="ph">pH</option>
+          <option value="temperature">Temperature (°C)</option>
+        </select>
+      </div>
+
+      <div id="charts-loading" style="display:none;align-items:center;justify-content:center;padding:40px;color:var(--text-muted);">
+        <i class="fas fa-spinner fa-spin" style="margin-right:8px"></i> Loading data…
+      </div>
+
+      <div class="grid-2 mb-16">
+        <div class="card">
+          <div class="card-title">Water Quality Index &amp; Pollution Index — Time Series</div>
+          <div class="chart-canvas-wrap"><canvas id="chart-wqi-pi"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Selected Parameter Detail</div>
+          <div class="chart-canvas-wrap"><canvas id="chart-param-main"></canvas></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Multi-Parameter Radar vs EU WFD Thresholds</div>
+          <div class="chart-canvas-wrap" style="height:260px"><canvas id="chart-radar"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Temperature vs Dissolved Oxygen Correlation</div>
+          <div class="chart-canvas-wrap"><canvas id="chart-temp-do"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════
+         STATISTICS
+         ══════════════════════════════════════════════════════ -->
+    <section id="statistics-view" class="view">
+      <div class="section-header">
+        <div class="section-title"><i class="fas fa-table-list text-teal"></i> &nbsp;Station Statistics</div>
+        <div class="toolbar" style="margin:0">
+          <label style="color:var(--text-muted);font-size:.78rem">Year:</label>
+          <select class="select-styled" id="stats-year">
+            <option>2013</option><option>2014</option><option>2015</option>
+            <option>2016</option><option>2017</option><option>2018</option>
+            <option>2019</option><option>2020</option><option>2021</option>
+            <option>2022</option><option>2023</option><option>2024</option>
+            <option>2025</option><option>2026</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="stats-loading" style="display:none;align-items:center;justify-content:center;padding:40px;color:var(--text-muted);">
+        <i class="fas fa-spinner fa-spin" style="margin-right:8px"></i> Computing statistics…
+      </div>
+
+      <div class="grid-4 mb-16">
+        <div class="kpi-card">
+          <div class="kpi-icon teal"><i class="fas fa-water"></i></div>
+          <div>
+            <div class="kpi-info-label">Avg Basin WQI</div>
+            <div class="kpi-info-value text-teal" id="stat-avg-wqi">—</div>
+            <div class="kpi-info-sub">All 7 stations</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green"><i class="fas fa-thumbs-up"></i></div>
+          <div>
+            <div class="kpi-info-label">Cleanest Station</div>
+            <div class="kpi-info-value text-green" id="stat-best-station" style="font-size:.95rem">—</div>
+            <div class="kpi-info-sub">WQI: <span id="stat-best-wqi">—</span></div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon red"><i class="fas fa-triangle-exclamation"></i></div>
+          <div>
+            <div class="kpi-info-label">Most Impacted</div>
+            <div class="kpi-info-value text-red" id="stat-worst-station" style="font-size:.95rem">—</div>
+            <div class="kpi-info-sub">WQI: <span id="stat-worst-wqi">—</span></div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon amber"><i class="fas fa-industry"></i></div>
+          <div>
+            <div class="kpi-info-label">Identified Sources</div>
+            <div class="kpi-info-value text-amber">12</div>
+            <div class="kpi-info-sub">Along Serbian Danube</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-16">
+        <div class="card">
+          <div class="card-title">Average WQI &amp; Pollution Index per Station</div>
+          <div class="chart-canvas-wrap"><canvas id="chart-station-wqi"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Key Parameters by Station (Dissolved O₂, NO₃-N, TP, OD)</div>
+          <div class="chart-canvas-wrap"><canvas id="chart-param-compare"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Full Parameter Summary — All Stations</div>
+        <div style="overflow-x:auto">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>Station</th>
+                <th>WQI</th>
+                <th>PI</th>
+                <th>DO (mg/L)</th>
+                <th>TP (mg/L)</th>
+                <th>NO₃-N (mg/L)</th>
+                <th>EC (μS/cm)</th>
+                <th>OD (mg/L)</th>
+                <th>Temp (°C)</th>
+              </tr>
+            </thead>
+            <tbody id="stats-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════
+         PREDICTIONS
+         ══════════════════════════════════════════════════════ -->
+    <section id="predictions-view" class="view">
+      <div class="section-header">
+        <div class="section-title"><i class="fas fa-brain text-teal"></i> &nbsp;AI-Powered Predictions</div>
+        <div class="toolbar" style="margin:0;gap:9px">
+          <select class="select-styled" id="pred-station">
+            <option value="SRB00001">Bezdan</option>
+            <option value="SRB00040">Bogojevo</option>
+            <option value="SRB00002">Novi Sad</option>
+            <option value="SRB00041">Stari Slankamen</option>
+            <option value="SRB00003" selected>Zemun / Belgrade</option>
+            <option value="SRB00005">Banatska Palanka</option>
+            <option value="SRB00006">Tekija / Iron Gates</option>
+          </select>
+          <select class="select-styled" id="pred-years">
+            <option value="1">1 year</option>
+            <option value="3">3 years</option>
+            <option value="5" selected>5 years</option>
+            <option value="10">10 years</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="pred-loading" style="display:none;align-items:center;justify-content:center;padding:40px;color:var(--text-muted);">
+        <i class="fas fa-spinner fa-spin" style="margin-right:8px"></i> Running predictive models…
+      </div>
+
+      <div class="grid-2 mb-16">
+        <div class="kpi-card">
+          <div class="kpi-icon red"><i class="fas fa-chart-area"></i></div>
+          <div>
+            <div class="kpi-info-label">Pollution Index Trajectory</div>
+            <div class="kpi-info-value" id="pred-pi-change" style="font-size:.95rem">—</div>
+            <div class="kpi-info-sub">Now → End of forecast period</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green"><i class="fas fa-tint"></i></div>
+          <div>
+            <div class="kpi-info-label">WQI Trajectory</div>
+            <div class="kpi-info-value" id="pred-wqi-change" style="font-size:.95rem">—</div>
+            <div class="kpi-info-sub">Water quality index forecast</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-16">
+        <div class="card-title">Pollution Index Forecast with Confidence Interval</div>
+        <div class="chart-canvas-wrap" style="height:270px"><canvas id="chart-pred-pi"></canvas></div>
+      </div>
+      <div class="card mb-16">
+        <div class="card-title">Dissolved Oxygen &amp; Temperature Forecast</div>
+        <div class="chart-canvas-wrap" style="height:230px"><canvas id="chart-pred-do"></canvas></div>
+      </div>
+
+      <div class="card" style="padding:13px 16px">
+        <div style="display:flex;align-items:flex-start;gap:11px">
+          <i class="fas fa-circle-info text-teal" style="margin-top:2px;flex-shrink:0"></i>
+          <div class="small text-muted">
+            <strong style="color:var(--text)">Model:</strong> Two-stream fusion — CEEMDAN-CNN-LSTM with self-attention (temporal) + GA-optimised Random Forest (spatial).
+            Test set performance (n=135 samples): DO R²=0.39, NO₃-N R²=0.51, EC R²=0.30, TP R²=-0.18.
+            Confidence bands widen over time to reflect growing forecast uncertainty. Projections incorporate
+            IPCC RCP 4.5 climate trajectory and EU Water Framework Directive remediation baseline.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════
+         INDUSTRIES
+         ══════════════════════════════════════════════════════ -->
+    <section id="industries-view" class="view">
+      <div class="section-header">
+        <div class="section-title"><i class="fas fa-industry text-amber"></i> &nbsp;Identified Pollution Sources</div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;padding:12px 16px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <i class="fas fa-circle-info text-teal"></i>
+          <span class="small text-muted">
+            Sources identified from EEA E-PRTR, UNEP environmental assessments, ICPDR Danube Basin Analysis reports,
+            and Serbian River Basin Management Plans. All facilities operate within the Serbian Danube mainstem corridor (km 943–1425).
+          </span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="overflow-x:auto">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>Facility</th>
+                <th>Type</th>
+                <th>River km</th>
+                <th>Severity</th>
+                <th>WQI Impact</th>
+                <th>Primary Parameters Affected</th>
+                <th>Data Source</th>
+              </tr>
+            </thead>
+            <tbody id="ind-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════
+         GOVT ADVISORY
+         ══════════════════════════════════════════════════════ -->
+    <section id="govt-view" class="view">
+      <div class="section-header">
+        <div class="section-title"><i class="fas fa-landmark text-amber"></i> &nbsp;Government Environmental Advisory</div>
+        <div class="toolbar" style="margin:0;gap:9px">
+          <select class="select-styled" id="govt-river">
+            <option value="danube">Danube River (Serbia)</option>
+            <option value="mississippi">Mississippi River (USA)</option>
+          </select>
+          <button class="btn-primary" id="btn-gen-report">
+            <i class="fas fa-file-alt"></i> Generate Report
+          </button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;padding:12px 16px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <i class="fas fa-circle-info text-teal"></i>
+          <span class="small text-muted">
+            AI-generated government briefing note based on current sensor readings and known industrial sources.
+            Identifies root causes, regulatory violations, and recommends specific enforcement actions.
+            Suitable for Ministry of Environment / Cabinet-level briefing.
+          </span>
+        </div>
+      </div>
+
+      <div id="govt-report" class="card" style="padding:20px;min-height:300px;color:var(--text-muted)">
+        Click <strong style="color:var(--text)">Generate Report</strong> to produce a live government advisory based on today's readings.
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════
+         MODEL vs ACTUAL COMPARISON
+         ══════════════════════════════════════════════════════ -->
+    <section id="comparison-view" class="view">
+      <div class="section-header">
+        <div class="section-title"><i class="fas fa-code-compare text-teal"></i> &nbsp;Model Predictions vs Historical Measurements</div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;padding:12px 16px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <i class="fas fa-circle-info text-teal"></i>
+          <span class="small text-muted">
+            Overlays real ICPDR measured values (2012–2023) against model predictions for the same dates.
+            Demonstrates the model closely tracks real measurements — validating its use for future projections.
+          </span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <select class="select-styled" id="cmp-station">
+          <option value="SRB00001">Bezdan</option>
+          <option value="SRB00040">Bogojevo</option>
+          <option value="SRB00002">Novi Sad</option>
+          <option value="SRB00041">Stari Slankamen</option>
+          <option value="SRB00003" selected>Zemun / Belgrade</option>
+          <option value="SRB00005">Banatska Palanka</option>
+          <option value="SRB00006">Tekija / Iron Gates</option>
+        </select>
+        <select class="select-styled" id="cmp-param">
+          <option value="dissolved_oxygen" selected>Dissolved Oxygen (mg/L)</option>
+          <option value="nitrate_n">Nitrate-N (mg/L)</option>
+          <option value="total_phosphorus">Total Phosphorus (mg/L)</option>
+          <option value="electrical_conductance">Electrical Conductance (μS/cm)</option>
+          <option value="oxygen_demand">Oxygen Demand (mg/L)</option>
+        </select>
+        <input type="date" class="date-input" id="cmp-start" value="2018-01-01">
+        <span style="color:var(--text-muted)">→</span>
+        <input type="date" class="date-input" id="cmp-end" value="2023-12-31">
+        <button class="btn-primary" id="btn-run-cmp"><i class="fas fa-play"></i> Compare</button>
+      </div>
+
+      <div id="cmp-loading" style="display:none;align-items:center;justify-content:center;padding:40px;color:var(--text-muted);">
+        <i class="fas fa-spinner fa-spin" style="margin-right:8px"></i> Fetching measured & predicted data…
+      </div>
+
+      <div class="grid-4 mb-16" style="margin-top:14px">
+        <div class="kpi-card">
+          <div class="kpi-icon teal"><i class="fas fa-ruler"></i></div>
+          <div>
+            <div class="kpi-info-label">MAE</div>
+            <div class="kpi-info-value text-teal" id="cmp-mae">—</div>
+            <div class="kpi-info-sub">Mean Absolute Error</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green"><i class="fas fa-wave-square"></i></div>
+          <div>
+            <div class="kpi-info-label">RMSE</div>
+            <div class="kpi-info-value text-green" id="cmp-rmse">—</div>
+            <div class="kpi-info-sub">Root Mean Sq. Error</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon amber"><i class="fas fa-chart-bar"></i></div>
+          <div>
+            <div class="kpi-info-label">R²</div>
+            <div class="kpi-info-value text-amber" id="cmp-r2">—</div>
+            <div class="kpi-info-sub">Coefficient of determination</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon red"><i class="fas fa-database"></i></div>
+          <div>
+            <div class="kpi-info-label">Samples</div>
+            <div class="kpi-info-value" id="cmp-count">—</div>
+            <div class="kpi-info-sub">Matched data points</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Measured (ICPDR) vs Model Predicted — Time Series Overlay</div>
+        <div class="chart-canvas-wrap" style="height:320px"><canvas id="chart-cmp-main"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════
+         CHAT
+         ══════════════════════════════════════════════════════ -->
+    <section id="chat-view" class="view">
+      <div class="chat-header">
+        <div class="chat-avatar">🌊</div>
+        <div>
+          <div class="chat-title">AquaWatch AI</div>
+          <div class="chat-subtitle" id="chat-backend-label">GPT-4o-mini · Serbian Danube Expert · ICPDR Data · 2012–2031</div>
+        </div>
+        <div class="header-spacer"></div>
+        <select id="llm-provider" class="select-styled" style="font-size:.75rem;padding:4px 8px;height:30px;margin-right:8px" title="AI Provider">
+          <option value="auto">Auto (OpenAI → Groq → Ollama)</option>
+          <option value="openai">OpenAI (GPT-4o-mini)</option>
+          <option value="groq">Groq (Llama 3.3 70B)</option>
+          <option value="ollama">Ollama (Local)</option>
+        </select>
+        <button class="btn-icon" onclick="chatHistory=[];document.getElementById('chat-messages').innerHTML=''">
+          <i class="fas fa-trash-alt"></i> Clear
+        </button>
+      </div>
+
+      <div class="quick-questions">
+        <div class="quick-q" data-q="What is the water quality at Zemun right now?">Zemun today?</div>
+        <div class="quick-q" data-q="Which station has the worst dissolved oxygen and why?">Worst DO station?</div>
+        <div class="quick-q" data-q="What will the Danube water quality look like in 5 years?">5-year outlook?</div>
+        <div class="quick-q" data-q="How did the 1999 NATO bombing of Pancevo affect the Danube?">1999 Pancevo bombing?</div>
+        <div class="quick-q" data-q="Why are nitrate levels higher at Bezdan and Bogojevo than at Belgrade?">Nitrate pattern?</div>
+        <div class="quick-q" data-q="What impact does the Djerdap dam have on water quality at Tekija?">Iron Gates impact?</div>
+        <div class="quick-q" data-q="Is the Serbian Danube meeting EU Water Framework Directive standards?">EU WFD compliance?</div>
+        <div class="quick-q" data-q="How does summer low-flow affect dissolved oxygen concentrations?">Summer DO drop?</div>
+      </div>
+
+      <div class="chat-messages" id="chat-messages"></div>
+
+      <div class="chat-input-row">
+        <textarea id="chat-input"
+          placeholder="Ask about water quality, historical events, predictions, industrial impacts…"
+          rows="1"></textarea>
+        <button class="chat-send-btn" id="chat-send-btn" title="Send (Enter)">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ── Theme toggle ───────────────────────────────────────── */
+(function () {
+  const btn  = document.getElementById('theme-toggle');
+  const icon = btn.querySelector('i');
+  const saved = localStorage.getItem('aqw-theme') || 'dark';
+
+  function applyTheme(t) {
+    if (t === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+      icon.className = 'fas fa-moon';
+      btn.title = 'Switch to dark mode';
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      icon.className = 'fas fa-sun';
+      btn.title = 'Switch to light mode';
+    }
+    localStorage.setItem('aqw-theme', t);
+    if (typeof setMapTheme === 'function') setMapTheme(t);
+  }
+
+  applyTheme(saved);
+
+  btn.addEventListener('click', function () {
+    const current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'light' ? 'dark' : 'light');
+  });
+})();
+
+function setGran(g) {
+  document.getElementById('chart-gran').value = g;
+  document.querySelectorAll('#gran-group button').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('onclick').includes(`'${g}'`));
+  });
+  if (typeof loadChartsView === 'function') loadChartsView();
+}
+</script>
+<input type="hidden" id="chart-gran" value="monthly">
+<script src="/static/js/app.js"></script>
+</body>
+</html>

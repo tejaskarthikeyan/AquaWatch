@@ -1,0 +1,19 @@
+POLLUTION ATTRIBUTION REPORT
+Station: Novi Sad — NIS Refinery (major), municipal wastewater (~290,000 people), pharmaceutical industry (Hemofarm vicinity). Elevated BOD/hydrocarbons expected.
+Date: 2026-04-03
+============================================================
+
+## MOST PROBABLE POLLUTION SOURCES
+The most probable pollution sources are the NIS Novi Sad Refinery and the municipal wastewater from the city of Novi Sad, ranked by likelihood due to the elevated levels of chlorophyll_a and total_phosphorus. The refinery is a likely source of hydrocarbons and BOD, which can contribute to the growth of algae, leading to increased chlorophyll_a levels. The municipal wastewater is also a potential source of total_phosphorus, which can stimulate algae growth. The pharmaceutical industry in the vicinity of Hemofarm is a less likely source, but still a potential contributor to the anomalies.
+
+## PARAMETER SIGNATURES ANALYSIS
+The elevated levels of chlorophyll_a indicate an excess of nutrients, such as phosphorus and nitrogen, which can stimulate the growth of algae. The total_phosphorus anomaly on 2023-09-07 suggests a point source of phosphorus pollution, potentially from the municipal wastewater or an industrial facility. The parameter signatures suggest a pollution type characterized by nutrient enrichment, which can lead to eutrophication and harm aquatic life. The absence of anomalies in other parameters, such as BOD or hydrocarbons, suggests that the pollution source may be related to nutrient-rich wastewater rather than industrial effluent.
+
+## TEMPORAL PATTERNS
+The temporal patterns of the anomalies suggest a seasonal component, with most anomalies occurring during the summer months (June to September). This pattern is consistent with increased algae growth during the warmer months, which can be stimulated by excess nutrients. The anomalies also appear to be sporadic, with no clear pattern of frequency or duration, suggesting that the pollution source may be intermittent or variable. The lack of anomalies during the winter months may indicate that the pollution source is reduced or absent during this time.
+
+## RECOMMENDED INVESTIGATION ACTIONS
+Recommended investigation actions include inspecting the NIS Novi Sad Refinery and the municipal wastewater treatment plant to determine if they are operating within permitted limits and if they have adequate treatment systems in place. Samples should be collected from the refinery and wastewater treatment plant to analyze for phosphorus, nitrogen, and other nutrients that can contribute to algae growth. Additionally, samples should be collected from the Danube River at regular intervals to monitor for changes in water quality and to determine if the anomalies are ongoing. Inspections and sampling should be conducted during the summer months when the anomalies are most likely to occur.
+
+## UNCERTAINTY & ALTERNATIVE EXPLANATIONS
+Natural causes, such as changes in river flow or temperature, may contribute to the anomalies, and should be ruled out through further analysis. Upstream influences, such as pollution from other industrial or municipal sources, may also be contributing to the anomalies, and should be investigated through sampling and analysis of water quality parameters. Data artefacts, such as errors in sampling or analysis, should also be considered as a potential explanation for the anomalies. Alternative explanations, such as agricultural runoff or atmospheric deposition, should also be considered and investigated through additional sampling and analysis.
